@@ -179,9 +179,9 @@
     const F = CFG.formulario;
     mostrar(h('section', { class: 'pantalla form-pantalla form-acento-0', 'aria-label': 'Inicio' },
       h('header', { class: 'form-cabecera' },
-        h('p', { class: 'form-emojis', 'aria-hidden': 'true' }, '🔒 📱 💻'),
+        h('p', { class: 'form-emojis', 'aria-hidden': 'true' }, F.emojis),
         h('h1', { class: 'form-titulo-grande' }, F.titulo),
-        h('p', { class: 'form-subtitulo' }, F.subtitulo + ' · ' + CFG.subtitulo)),
+        h('p', { class: 'form-subtitulo' }, F.subtitulo)),
       h('div', { class: 'form-tarjeta' },
         h('p', { class: 'form-texto' }, F.invitacion),
         h('ul', { class: 'form-lista' },

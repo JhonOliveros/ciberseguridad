@@ -23,10 +23,18 @@
      * pero el aviso de que es un juego con sonidos y efectos intensos debe seguir visible.
      */
     formulario: {
-      titulo: '¿Qué tan ciberseguro eres?',
-      subtitulo: 'Test de hábitos digitales',
-      invitacion: 'Responde con sinceridad lo que harías en tu día a día. Son pocas preguntas y no hay respuestas "de examen".',
+      titulo: 'Registro de Fiesta de Fin de Año UNP',
+      subtitulo: 'Completa tu registro: son pocas preguntas',
+      emojis: '🎉 🎄 🥳',
+      invitacion: 'Responde con sinceridad estas preguntas rápidas para terminar tu registro a la fiesta de fin de año.',
       aviso: 'Juego educativo de la Semana de la Ciberseguridad. Incluye sonidos y efectos intensos. No se instala nada ni se guarda ningún dato tuyo.',
+    },
+
+    /** Textos del afiche con el QR (tools/make-qr.mjs): el gancho para que la gente escanee. */
+    afiche: {
+      gancho: '¡No te quedes sin tu lugar!',
+      llamada: 'ESCANEA EL QR Y REGÍSTRATE',
+      pasos: ['Abre la cámara de tu celular', 'Apúntala al código y toca el enlace', 'Responde las preguntas y listo'],
     },
 
     /** Preguntas (y por tanto ataques) por partida; el banco tiene más y rota. */
