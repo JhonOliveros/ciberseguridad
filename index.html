@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5b3df5">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <!-- Sin red: el juego no puede cargar ni enviar nada fuera de esta carpeta. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>¿Qué tan ciberseguro eres? · Semana de la Ciberseguridad</title>
+  <meta name="description" content="Test de hábitos digitales de la Semana de la Ciberseguridad: pocas preguntas y un aprendizaje que recordarás.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%235b3df5'/%3E%3Crect x='28' y='46' width='44' height='34' rx='7' fill='white'/%3E%3Cpath d='M36 46V36a14 14 0 0 1 28 0v10' fill='none' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='63' r='5' fill='%235b3df5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-pantalla="intro" data-modo="form">
+  <div class="crt" aria-hidden="true"></div>
+  <canvas id="lluvia" aria-hidden="true"></canvas>
+
+  <header class="barra-sistema" role="toolbar" aria-label="Ajustes">
+    <button type="button" id="btn-sonido" class="btn-mini" aria-pressed="true">Sonido: SÍ</button>
+    <button type="button" id="btn-efectos" class="btn-mini" aria-pressed="true">Efectos: SÍ</button>
+    <button type="button" id="btn-salir" class="btn-mini btn-mini--salir">Salir</button>
+  </header>
+
+  <main id="escena" class="escena" tabindex="-1"></main>
+  <div id="anuncios" class="solo-lectores" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="sin-js">Este juego necesita JavaScript activado en tu navegador para funcionar.</p>
+  </noscript>
+
+  <template id="tpl-calavera">
+    <svg class="calavera" viewBox="0 0 220 270" role="img" aria-label="Calavera">
+      <defs>
+        <radialGradient id="cal-aura" cx="50%" cy="46%" r="56%">
+          <stop offset="0" stop-color="#ff3b4e" stop-opacity=".6"/>
+          <stop offset=".6" stop-color="#ff3b4e" stop-opacity=".16"/>
+          <stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="cal-ojo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff6d6"/>
+          <stop offset=".3" stop-color="#ff7a3d"/>
+          <stop offset=".7" stop-color="#ff1f3a" stop-opacity=".85"/>
+          <stop offset="1" stop-color="#ff1f3a" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="cal-hueso" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6eee6"/>
+          <stop offset=".55" stop-color="#d9cabb"/>
+          <stop offset="1" stop-color="#9c8a7a"/>
+        </linearGradient>
+        <radialGradient id="cal-ojera" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#000" stop-opacity=".55"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+        <path id="cal-craneo" fill-rule="evenodd" d="M110 6C58 6 20 44 20 98C20 126 32 148 50 162L56 186L66 200L73 210L80 196L90 214L99 197L110 209L121 199L129 214L139 196L147 211L154 200L164 186L170 162C188 148 200 126 200 98C200 44 162 6 110 6ZM32 82C46 66 76 72 96 100C104 112 100 128 86 132C64 138 38 126 32 104C30 96 30 88 32 82ZM188 82C174 66 144 72 124 100C116 112 120 128 134 132C156 138 182 126 188 104C190 96 190 88 188 82ZM110 138C103 150 94 164 99 174C103 178 107 174 110 168C113 174 117 178 121 174C126 164 117 150 110 138ZM142 12L134 38L146 54L136 78L141 79L152 55L141 38L149 13ZM64 14L58 30L69 42L62 58L67 59L74 42L64 30L69 15Z"/>
+        <path id="cal-mandibula" d="M64 202L73 212L81 198L91 216L100 199L110 211L120 200L130 216L139 198L147 213L156 202L158 232C152 252 132 262 110 262C88 262 68 252 62 232Z"/>
+      </defs>
+      <circle class="cal-aura" cx="110" cy="132" r="132" fill="url(#cal-aura)"/>
+      <g class="cal-eco cal-eco-a"><use href="#cal-craneo"/><use href="#cal-mandibula"/></g>
+      <g class="cal-eco cal-eco-b"><use href="#cal-craneo"/><use href="#cal-mandibula"/></g>
+      <g class="cal-base">
+        <use href="#cal-craneo"/>
+        <path d="M46 150C56 170 60 184 58 192L66 198L66 170C60 160 54 154 46 150Z" fill="#000" opacity=".28"/>
+        <path d="M174 150C164 170 160 184 162 192L154 198L154 170C160 160 166 154 174 150Z" fill="#000" opacity=".28"/>
+        <ellipse cx="68" cy="112" rx="46" ry="32" fill="url(#cal-ojera)"/>
+        <ellipse cx="152" cy="112" rx="46" ry="32" fill="url(#cal-ojera)"/>
+        <g class="cal-mandibula"><use href="#cal-mandibula"/></g>
+        <circle class="cal-pupila" cx="68" cy="106" r="17" fill="url(#cal-ojo)"/>
+        <circle class="cal-pupila" cx="152" cy="106" r="17" fill="url(#cal-ojo)"/>
+      </g>
+    </svg>
+  </template>
+
+  <template id="tpl-escudo">
+    <svg class="escudo" viewBox="0 0 200 224" role="img" aria-label="Escudo con una marca de verificación">
+      <path class="escudo-cuerpo" d="M100 8L176 38V108C176 160 144 200 100 218C56 200 24 160 24 108V38Z"/>
+      <path class="escudo-marca" d="M62 112L90 140L140 80"/>
+    </svg>
+  </template>
+
+  <script src="js/config.js"></script>
+  <script src="js/preguntas.js"></script>
+  <script src="js/contenido.js"></script>
+  <script src="js/logica.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/minijuegos.js"></script>
+  <script src="js/pantallas.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
