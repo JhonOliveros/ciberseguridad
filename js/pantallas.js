@@ -1,9 +1,9 @@
 /**
- * Pantallas y flujo del juego. El jugador cree que contesta un formulario normal y colorido:
+ * Pantallas y flujo del juego. El jugador cree que se inscribe a un evento con un formulario normal y colorido:
  *
- *   intro (formulario) → pregunta 1 → "Enviando…" → ¡HACKEO!  (se congela, se apaga como un monitor,
- *   reinicia, corre código y aparece la calavera) → minijuego(s) para frenarlo → "sistema restablecido"
- *   → pregunta 2 → … → resultado (evitado / caíste).
+ *   intro (formulario de inscripción: nombre y área) → "Enviando…" → ¡HACKEO!  (se congela, se apaga como un
+ *   monitor, reinicia, corre código y aparece la calavera) → pregunta 1 (ya como juego) → minijuego(s) para
+ *   frenarlo → "sistema restablecido" → pregunta 2 → … → resultado (evitado / caíste).
  *
  * Cada pantalla usa su propio ámbito de temporizadores, que se limpia al cambiar de pantalla.
  */
@@ -20,9 +20,8 @@
   const T = CFG.tiempos;
   const CA = CFG.audio;
 
-  /** Duración de las risas (ms), para quitar la mandíbula animada cuando terminan de sonar. */
+  /** Duración de la risa larga (ms), para quitar la mandíbula animada cuando termina de sonar. */
   const RISA_LARGA_MS = 4300;
-  const RISA_MEDIA_MS = 2500;
 
   let escena = null;
   let lluvia = null;
@@ -170,41 +169,92 @@
     intro();
   }
 
-  // ===================================================== FORMULARIO (el disfraz)
+  // ===================================================== FORMULARIO DE INSCRIPCIÓN (el disfraz)
 
   function intro() {
-    nuevaPantalla('intro', 'form');
+    const amb = nuevaPantalla('intro', 'form');
     A.detenerAmbiente();
     lluvia.detener();
     const F = CFG.formulario;
+    let enviado = false;
+    let puedeGuardar = false;
+
+    const nombre = h('input', { type: 'text', id: 'f-nombre', name: 'nombre', class: 'form-input', autocomplete: 'name', maxlength: '80', required: '', 'aria-describedby': 'f-error' });
+    const area = h('input', { type: 'text', id: 'f-area', name: 'area', class: 'form-input', autocomplete: 'off', maxlength: '80', required: '', 'aria-describedby': 'f-error' });
+    const casilla = h('input', { type: 'checkbox', id: 'f-acepto', name: 'acepto', 'aria-describedby': 'f-error' });
+    const consentimiento = h('label', { class: 'form-consentimiento', hidden: '' }, casilla, h('span', {}, F.consentimiento));
+    const error = h('p', { class: 'form-error', id: 'f-error', role: 'alert', hidden: '' });
+    const aviso = h('p', { class: 'form-aviso', role: 'note' }, F.aviso);
+    // El botón espera a saber si hay dónde guardar: así el aviso de privacidad que se ve es siempre el verdadero.
+    const boton = h('button', { type: 'submit', class: 'form-btn', disabled: '' }, F.boton);
+
+    function mostrarError(campo, texto) {
+      error.textContent = texto;
+      error.hidden = false;
+      campo.setAttribute('aria-invalid', 'true');
+      campo.focus();
+    }
+
+    const formulario = h('form', { class: 'form-tarjeta', novalidate: '' },
+      h('p', { class: 'form-texto' }, F.invitacion),
+      h('div', { class: 'form-grupo' }, h('label', { for: 'f-nombre', class: 'form-etiqueta' }, F.campoNombre), nombre),
+      h('div', { class: 'form-grupo' }, h('label', { for: 'f-area', class: 'form-etiqueta' }, F.campoArea), area),
+      consentimiento, error, boton);
+    // Al volver a escribir, el aviso de error de antes ya no aplica.
+    formulario.addEventListener('input', function () {
+      error.hidden = true;
+      [nombre, area, casilla].forEach(function (x) { x.removeAttribute('aria-invalid'); });
+    });
+    formulario.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (enviado || boton.disabled) return;
+      [nombre, area, casilla].forEach(function (x) { x.removeAttribute('aria-invalid'); });
+      error.hidden = true;
+      const v = L.validarInscripcion(nombre.value, area.value);
+      if (!v.ok) { mostrarError(v.campo === 'nombre' ? nombre : area, v.error); return; }
+      if (puedeGuardar && !casilla.checked) { mostrarError(casilla, 'Marca la casilla para poder continuar.'); return; }
+      enviado = true;
+      A.activar();
+      A.clic();
+      nuevaPartida();
+      const registro = { nombre: v.nombre, area: v.area, guardado: false };
+      partida.registro = registro;
+      if (puedeGuardar) RN.registro.guardar(v).then(function (ok) { registro.guardado = ok; });
+      boton.textContent = 'Enviando';
+      boton.classList.add('form-btn--cargando');
+      boton.disabled = true;
+      [nombre, area, casilla].forEach(function (x) { x.disabled = true; });
+      amb.timeout(function () { reiniciar(amb); }, T.enviandoMs);
+    });
+    RN.registro.disponible().then(function (hayDondeGuardar) {
+      if (!amb.vivo) return;
+      puedeGuardar = hayDondeGuardar;
+      aviso.textContent = hayDondeGuardar ? F.avisoGuardado : F.aviso;
+      consentimiento.hidden = !hayDondeGuardar;
+      boton.disabled = false;
+    });
+
     mostrar(h('section', { class: 'pantalla form-pantalla form-acento-0', 'aria-label': 'Inicio' },
       h('header', { class: 'form-cabecera' },
         h('p', { class: 'form-emojis', 'aria-hidden': 'true' }, F.emojis),
         h('h1', { class: 'form-titulo-grande' }, F.titulo),
         h('p', { class: 'form-subtitulo' }, F.subtitulo)),
-      h('div', { class: 'form-tarjeta' },
-        h('p', { class: 'form-texto' }, F.invitacion),
-        h('ul', { class: 'form-lista' },
-          [CFG.escenariosPorPartida + ' preguntas', 'Menos de 3 minutos', 'Sin datos personales'].map(function (t) { return h('li', {}, t); })),
-        h('button', {
-          type: 'button', class: 'form-btn', 'data-foco': '',
-          onclick: function () { A.activar(); A.clic(); nuevaPartida(); pregunta(0); },
-        }, 'Empezar')),
-      h('p', { class: 'form-aviso', role: 'note' }, F.aviso),
+      formulario,
+      aviso,
       CFG.organizacion ? h('p', { class: 'pie' }, CFG.organizacion) : null));
   }
 
+  /** Una pregunta del juego (ya con el sistema tomado): lo que se responde decide cuántas rondas hay que superar. */
   function pregunta(i) {
-    const amb = nuevaPantalla('pregunta', 'form');
-    A.detenerAmbiente();
-    lluvia.detener();
+    const amb = nuevaPantalla('pregunta', 'hack');
+    lluvia.iniciar('#ff3b4e');
     const esc = partida.escenarios[i];
     const total = partida.escenarios.length;
     const opciones = L.barajar(esc.opciones, partida.rng);
     let elegida = null;
     let enviado = false;
 
-    const boton = h('button', { type: 'submit', class: 'form-btn', disabled: '' }, 'Enviar respuesta');
+    const boton = h('button', { type: 'submit', class: 'form-btn', disabled: '' }, 'Responder');
     const etiquetas = [];
     const listaOpciones = h('div', { class: 'form-opciones' });
     opciones.forEach(function (op, k) {
@@ -241,26 +291,47 @@
       A.activar();
       A.clic();
       partida.decisiones.push({ escenario: esc, opcion: elegida, riesgo: elegida.riesgo });
-      boton.textContent = 'Enviando';
+      boton.textContent = 'Analizando';
       boton.classList.add('form-btn--cargando');
       boton.disabled = true;
       [].forEach.call(formulario.querySelectorAll('input'), function (x) { x.disabled = true; });
-      amb.timeout(function () { reiniciar(i, amb); }, T.enviandoMs);
+      amb.timeout(function () { revelarIntento(); }, 700);
     }
 
-    mostrar(h('section', { class: 'pantalla form-pantalla form-acento-' + (i % 3), 'aria-label': 'Pregunta ' + (i + 1) },
+    /** El atacante cuenta qué pasó con la respuesta (éxito si fue insegura, intento fallido si fue segura) y empieza la defensa. */
+    function revelarIntento() {
+      const riesgo = elegida.riesgo;
+      const items = [{ texto: '> analizando respuesta ...', clase: 'l-norm' }];
+      L.lineasHack([partida.decisiones[i]]).forEach(function (l) {
+        items.push(l.tipo === 'logro'
+          ? { texto: '[ÉXITO] ' + l.texto, clase: 'l-logro' }
+          : { texto: '[FALLÓ]  ' + l.texto, clase: 'l-bloqueo' });
+      });
+      items.push({ texto: C.hacker.alias + ': ' + L.saludoAtaque(C.hacker.saludos, i, riesgo), clase: 'l-hacker' });
+      const log = h('div', { class: 'terminal terminal--rojo', role: 'log', 'aria-live': 'off' });
+      formulario.after(log);
+      if (riesgo && CA.risaAlHackeo) A.risaMedia(); else A.glitch();
+      fx.vibrar(riesgo ? [150, 60, 150] : [60]);
+      revelarLineas(amb, log, items, T.hackLineaMs, function () {
+        amb.timeout(function () { prepararAtaque(i); ronda(); }, 900);
+      });
+    }
+
+    mostrar(h('section', { class: 'pantalla form-pantalla pregunta-juego', 'aria-label': 'Pregunta ' + (i + 1) },
+      h('p', { class: 'hack-sim' }, 'SIMULACIÓN EDUCATIVA · nada real está pasando'),
       h('div', { class: 'form-progreso' },
-        h('span', {}, 'Pregunta ' + (i + 1) + ' de ' + total),
+        h('span', {}, 'DEFENSA · Pregunta ' + (i + 1) + ' de ' + total),
         h('div', { class: 'form-barra', 'aria-hidden': 'true' }, relleno)),
+      i === 0 ? h('p', { class: 'consigna' }, C.hacker.consigna) : null,
       formulario));
   }
 
   // ====================================================== EL HACKEO
 
   /** La respuesta se envía… y el formulario se congela y se apaga como un monitor. */
-  function reiniciar(i, amb) {
-    const R = fx.efectosReducidos() ? CFG.reinicio.reducido : (i === 0 ? CFG.reinicio.completo : CFG.reinicio.corto);
-    if (R.congelado === 0 && R.colapso === 0) { hack(i); return; }
+  function reiniciar(amb) {
+    const R = fx.efectosReducidos() ? CFG.reinicio.reducido : CFG.reinicio.completo;
+    if (R.congelado === 0 && R.colapso === 0) { hack(); return; }
     const F = C.hacker.falla;
     const sub = h('span', { class: 'falla-sub' }, F.lineas[0]);
     const falla = h('div', { class: 'falla', 'aria-hidden': 'true' },
@@ -292,26 +363,22 @@
       escena.style.setProperty('--colapso', R.colapso + 'ms');
       escena.classList.add('colapsando');
       A.apagado();
-      amb.timeout(function () { hack(i); }, R.colapso + R.negro);
+      amb.timeout(function () { hack(); }, R.colapso + R.negro);
     }, R.congelado);
   }
 
   /**
-   * Pantalla de hackeo del ataque número `i`. Tres fases dentro de la misma pantalla:
-   * "boot" (arranque tipo BIOS, solo el 1.er ataque), "codigo" (código corriendo) y "cara" (la calavera).
+   * Pantalla del hackeo del formulario de inscripción. Tres fases dentro de la misma pantalla:
+   * "boot" (arranque tipo BIOS), "codigo" (código corriendo) y "cara" (la calavera).
    */
-  function hack(i) {
+  function hack() {
     const amb = nuevaPantalla('hack', 'hack');
     lluvia.iniciar('#ff3b4e');
     A.iniciarAmbiente('hack');
-    const decision = partida.decisiones[i];
-    const riesgo = decision.riesgo;
-    const total = partida.escenarios.length;
-    const completo = i === 0;
-    const R = fx.efectosReducidos() ? CFG.reinicio.reducido : (completo ? CFG.reinicio.completo : CFG.reinicio.corto);
-    fx.emitir('hack-iniciado', { ataque: i, semilla: partida.semilla });
+    const R = fx.efectosReducidos() ? CFG.reinicio.reducido : CFG.reinicio.completo;
+    fx.emitir('hack-iniciado', { semilla: partida.semilla });
 
-    const robadoFinal = riesgo ? 60 + 12 * i : 25 + 8 * i;
+    const robadoFinal = 70;
     const boot = h('div', { class: 'terminal hack-boot f-boot', role: 'log', 'aria-live': 'off' });
     const codigo = h('div', { class: 'hack-codigo f-codigo', 'aria-hidden': 'true' });
     const progEtiqueta = h('span', {}, 'INYECTANDO CARGA');
@@ -330,7 +397,7 @@
     const cierre = h('p', { class: 'hack-cierre f-cara', hidden: '' }, C.hacker.cierre);
     const boton = h('button', {
       type: 'button', class: 'btn btn--peligro btn--grande f-cara', hidden: '', 'data-foco': '',
-      onclick: function () { A.clic(); prepararAtaque(i); ronda(); },
+      onclick: function () { A.clic(); pregunta(0); },
     }, '☠ DETENER LA INTRUSIÓN');
 
     const nodo = h('section', { class: 'pantalla hack', 'data-fase': 'boot', 'aria-label': 'Hackeo iniciado' },
@@ -341,7 +408,7 @@
       codigo,
       cal,
       h('h1', { class: 'hack-titulo glitch f-cara', 'data-texto': C.hacker.titulo, tabindex: '-1' }, C.hacker.titulo),
-      h('p', { class: 'hack-ataque f-cara' }, 'ATAQUE ' + (i + 1) + ' DE ' + total),
+      h('p', { class: 'hack-ataque f-cara' }, C.hacker.registro.etiqueta),
       log,
       h('div', { class: 'robo f-cara' },
         h('span', { class: 'robo-etiqueta' }, 'DATOS ROBADOS'),
@@ -350,7 +417,7 @@
       boton,
       saltar);
     mostrar(nodo);
-    anunciar('Hackeo iniciado. Simulación educativa. Ataque ' + (i + 1) + ' de ' + total + '.');
+    anunciar('Hackeo iniciado. Simulación educativa.');
 
     let fase = 'boot';
     let revelado = null;
@@ -412,19 +479,15 @@
       A.golpe();
       fx.vibrar([150, 60, 150]);
       if (CA.risaAlHackeo) {
-        if (completo) A.risa(); else A.risaMedia();
+        A.risa();
         cal.classList.add('riendo');
-        amb.timeout(function () { cal.classList.remove('riendo'); }, completo ? RISA_LARGA_MS : RISA_MEDIA_MS);
+        amb.timeout(function () { cal.classList.remove('riendo'); }, RISA_LARGA_MS);
       }
 
       const items = [{ texto: '> acceso remoto iniciado ... OK', clase: 'l-norm' }];
-      L.lineasHack([decision]).forEach(function (l) {
-        items.push(l.tipo === 'logro'
-          ? { texto: '[ÉXITO] ' + l.texto, clase: 'l-logro' }
-          : { texto: '[FALLÓ]  ' + l.texto, clase: 'l-bloqueo' });
-      });
+      items.push({ texto: '[ÉXITO] ' + C.hacker.registro.exito, clase: 'l-logro' });
       items.push({ texto: '> cifrando archivos ...', clase: 'l-norm' });
-      items.push({ texto: C.hacker.alias + ': ' + L.saludoAtaque(C.hacker.saludos, i, riesgo), clase: 'l-hacker' });
+      items.push({ texto: C.hacker.alias + ': ' + C.hacker.registro.saludo, clase: 'l-hacker' });
 
       amb.timeout(function () {
         const duracion = Math.max(1, Math.round(items.length * T.hackLineaMs));
@@ -649,6 +712,10 @@
       h('div', {}, h('dt', {}, 'DEFENSAS'), h('dd', {}, partida.vidas + '/' + CFG.minijuegos.vidasBase)));
 
     const secciones = [];
+    // La lección principal: el señuelo era el propio formulario de inscripción.
+    secciones.push(h('section', { class: 'panel repaso repaso--mal' },
+      h('h2', {}, '🎣 ' + C.mensajes.senuelo.titulo),
+      h('ul', {}, C.mensajes.senuelo.items.map(function (t) { return h('li', {}, h('span', {}, t)); }))));
     if (repaso.bien.length) {
       secciones.push(h('section', { class: 'panel repaso repaso--bien' },
         h('h2', {}, '✔ LO QUE HICISTE BIEN'),
@@ -678,6 +745,9 @@
       secciones,
       h('p', { class: 'res-cierre' }, conCanal(msg.cierre)),
       h('p', { class: 'res-reveal' }, 'Esto era el juego «' + CFG.titulo + '» · ' + CFG.subtitulo),
+      partida.registro ? h('p', { class: 'res-privacidad' }, partida.registro.guardado
+        ? 'Guardamos tu nombre y área solo para contar quiénes participaron. Nada más.'
+        : 'No se guardó ningún dato tuyo.') : null,
       h('button', {
         type: 'button', class: 'btn btn--grande',
         onclick: function () { A.activar(); A.clic(); nuevaPartida(); pregunta(0); },

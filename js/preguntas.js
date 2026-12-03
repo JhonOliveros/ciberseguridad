@@ -31,8 +31,8 @@
  * REGLAS DEL CONTENIDO
  *   - Nada de marcas, personas ni dominios reales. Para direcciones inventadas usa ".example".
  *   - No escribas "http://" ni "https://": se escribe el dominio solo (banco-sur.example/pago).
- *   - El formulario debe parecer inocente: evita palabras como hack, virus, calavera o intruso
- *     en la pregunta y en las opciones (el juego se disfraza hasta que se envía la respuesta).
+ *   - Las preguntas aparecen DESPUÉS del hackeo del formulario de inscripción, ya como juego: aquí sí se puede
+ *     hablar de virus, hackeos o ataques. Eso sí: cada respuesta debe tener una lección clara.
  *   - Se puede usar {canal} dentro de "consejo": se cambia por el canal de reporte de config.js.
  *
  * Los textos finales (mensajes de "evitado" y "caíste"), el nombre del juego y la dificultad

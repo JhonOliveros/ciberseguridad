@@ -240,6 +240,36 @@ body[data-modo="hack"] :focus-visible, body[data-modo="caida"] :focus-visible { 
 }
 @keyframes girar { to { transform: rotate(360deg); } }
 
+/* Formulario de inscripción: campos de texto accesibles (etiqueta visible, foco claro, error en palabras). */
+.form-grupo { display: grid; gap: 6px; }
+.form-etiqueta { font-size: 14px; font-weight: 700; color: var(--ac, #5b3df5); }
+.form-input {
+  width: 100%; min-height: 52px; padding: 12px 14px; font: inherit; font-size: 17px; color: var(--txt);
+  background: #ffffff; border: 2px solid var(--ac-borde, #d7ceff); border-radius: 14px;
+}
+.form-input:focus-visible { outline: 3px solid #ff9a3d; outline-offset: 2px; border-color: var(--ac, #5b3df5); }
+.form-input[aria-invalid="true"] { border-color: var(--rojo); }
+.form-input:disabled { opacity: 0.6; }
+.form-consentimiento { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; color: var(--txt-dim); cursor: pointer; }
+.form-consentimiento input { flex: none; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--ac, #5b3df5); }
+.form-error { margin: 0; padding: 10px 12px; font-size: 14px; font-weight: 700; color: var(--rojo); background: #fdecee; border-radius: 10px; }
+
+/* Las preguntas ya son el juego: mismas piezas del formulario, pero en la terminal oscura y roja. */
+.pregunta-juego { --ac: #ff3b4e; --ac-fondo: #2a0a0f; --ac-borde: #8c1f2b; --ac-grad: linear-gradient(135deg, #ff3b4e, #b3202f); }
+.pregunta-juego .form-tarjeta { background: var(--panel); border: 1px solid var(--acento-dim); border-top: 6px solid var(--rojo); box-shadow: 0 0 22px rgba(255, 59, 78, 0.18); }
+.pregunta-juego .form-datos { background: var(--ac-fondo); }
+.pregunta-juego .form-datos dt { color: var(--txt-dim); }
+.pregunta-juego .form-adjunto { color: var(--ambar); background: #2a1c06; border-color: var(--ambar); }
+.pregunta-juego .form-opcion { color: var(--txt); background: var(--panel-2); border-color: var(--ac-borde); }
+.pregunta-juego .form-opcion-marca { background: transparent; border-color: var(--rojo); }
+.pregunta-juego .form-opcion.elegida { background: var(--ac-fondo); border-color: var(--rojo); box-shadow: 0 0 14px rgba(255, 59, 78, 0.3); }
+.pregunta-juego .form-opcion.elegida .form-opcion-marca { background: radial-gradient(circle, var(--rojo) 0 42%, transparent 48%); }
+.pregunta-juego .form-barra { background: #2a0a0f; border: 1px solid var(--rojo-dim); }
+.pregunta-juego .form-btn { color: #1b0408; box-shadow: 0 0 18px rgba(255, 59, 78, 0.4); }
+.pregunta-juego .form-btn--cargando::after { border-color: rgba(27, 4, 8, 0.35); border-top-color: #1b0408; }
+.consigna { margin: 0; padding: 10px 12px; font-size: 14px; color: var(--ambar); border: 1px dashed var(--ambar); border-radius: 8px; }
+.res-privacidad { margin: 0; font-size: 13px; text-align: center; color: var(--txt-dim); }
+
 /* El disfraz se rompe: el formulario se congela, se corrompe y se apaga como un monitor. */
 .escena.congelado { filter: grayscale(0.85) brightness(0.72) contrast(1.1); animation: tremor 0.4s steps(5) infinite; }
 .escena.corrupto { filter: grayscale(0.5) sepia(1) hue-rotate(-38deg) saturate(3.2) brightness(0.62) contrast(1.25); }

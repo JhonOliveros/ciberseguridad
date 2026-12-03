@@ -347,6 +347,21 @@
     return { pos: pos, acierto: pos >= zona.inicio - margen && pos <= zona.fin + margen };
   }
 
+  /**
+   * Valida lo escrito en el formulario de inscripción (misma regla que el servidor, tools/registros.mjs).
+   * @returns {{ok:true, nombre:string, area:string} | {ok:false, error:string, campo:'nombre'|'area'}}
+   */
+  function validarInscripcion(nombre, area) {
+    const limpiar = function (t) { return String(t == null ? '' : t).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim(); };
+    const n = limpiar(nombre);
+    const a = limpiar(area);
+    if (n.length < 3) return { ok: false, campo: 'nombre', error: 'Escribe tu nombre completo (mínimo 3 letras).' };
+    if (n.length > 80) return { ok: false, campo: 'nombre', error: 'El nombre es demasiado largo (máximo 80 letras).' };
+    if (a.length < 2) return { ok: false, campo: 'area', error: 'Escribe tu dependencia o área.' };
+    if (a.length > 80) return { ok: false, campo: 'area', error: 'El área es demasiado larga (máximo 80 letras).' };
+    return { ok: true, nombre: n, area: a };
+  }
+
   /** Posición 0..1 de un marcador que va y viene (onda triangular). */
   function posicionOscilante(tSeg, periodoSeg) {
     const f = (tSeg / periodoSeg) % 1;
@@ -382,6 +397,7 @@
     zonaSincronia: zonaSincronia,
     aciertoSincronia: aciertoSincronia,
     evaluarToqueSincronia: evaluarToqueSincronia,
+    validarInscripcion: validarInscripcion,
     posicionOscilante: posicionOscilante,
   };
 });

@@ -53,6 +53,14 @@
       '> copiando contraseñas ... en curso',
       '> tomando el CONTROL ..... 100%',
     ],
+    /** El primer hackeo es el del propio formulario de inscripción (antes de que existan las preguntas). */
+    registro: {
+      etiqueta: 'REGISTRO COMPROMETIDO',
+      exito: 'Formulario de inscripción falso → nombre y área entregados al atacante',
+      saludo: 'Gracias por registrarte. Ya tengo tu nombre, tu área... y ahora tengo tu sistema.',
+    },
+    /** Consigna de la primera pregunta del juego, ya con el sistema tomado. */
+    consigna: 'El atacante ya está dentro. Contesta: lo que decidas cambia cuántas defensas necesitarás para frenarlo.',
     /** Aviso que aparece cuando el formulario se congela (aquí el disfraz ya se rompió). */
     falla: {
       titulo: 'La página no responde',
@@ -142,6 +150,15 @@
   };
 
   const mensajes = {
+    /** La verdadera trampa de la actividad: el propio QR y el formulario de inscripción. Se muestra siempre al final. */
+    senuelo: {
+      titulo: 'LA TRAMPA ERA EL FORMULARIO',
+      items: [
+        'Un QR pegado en un afiche, un evento atractivo y un formulario que pide tus datos: así empiezan muchos engaños.',
+        'Antes de registrarte, confirma con el área que organiza (por el canal oficial) que el evento y el formulario son reales.',
+        'Un formulario que parece inofensivo puede ser la puerta de entrada: fíjate en quién lo publica y a dónde te lleva.',
+      ],
+    },
     evitado: {
       perfecto: {
         titulo: '¡INTRUSIÓN DETENIDA!',

@@ -24,17 +24,24 @@
      */
     formulario: {
       titulo: 'Registro de Fiesta de Fin de Año UNP',
-      subtitulo: 'Completa tu registro: son pocas preguntas',
+      subtitulo: 'Completa tu registro: toma menos de 3 minutos',
       emojis: '🎉 🎄 🥳',
-      invitacion: 'Responde con sinceridad estas preguntas rápidas para terminar tu registro a la fiesta de fin de año.',
+      invitacion: 'Completa tus datos para terminar tu registro a la fiesta de fin de año.',
+      campoNombre: 'Nombre completo',
+      campoArea: 'Dependencia o área',
+      boton: 'Registrarme',
+      consentimiento: 'Acepto que se guarden mi nombre y área solo para el conteo de esta actividad.',
+      /** Aviso cuando NO hay dónde guardar (por ejemplo, el juego publicado como página estática). */
       aviso: 'Juego educativo de la Semana de la Ciberseguridad. Incluye sonidos y efectos intensos. No se instala nada ni se guarda ningún dato tuyo.',
+      /** Aviso cuando el servidor SÍ guarda el nombre y el área (tools/serve.mjs). Debe decir qué se guarda y para qué. */
+      avisoGuardado: 'Juego educativo de la Semana de la Ciberseguridad. Incluye sonidos y efectos intensos. Guardamos tu nombre y área solo para contar quiénes participaron; nada más.',
     },
 
     /** Textos del afiche con el QR (tools/make-qr.mjs): el gancho para que la gente escanee. */
     afiche: {
       gancho: '¡No te quedes sin tu lugar!',
       llamada: 'ESCANEA EL QR Y REGÍSTRATE',
-      pasos: ['Abre la cámara de tu celular', 'Apúntala al código y toca el enlace', 'Responde las preguntas y listo'],
+      pasos: ['Abre la cámara de tu celular', 'Apúntala al código y toca el enlace', 'Completa tus datos y listo'],
     },
 
     /** Preguntas (y por tanto ataques) por partida; el banco tiene más y rota. */
@@ -89,7 +96,7 @@
     audio: {
       /** Volumen general 0..1 (0,2 = moderado; el jugador además tiene el botón "Sonido"). */
       volumenMaestro: 0.2,
-      /** Risa malvada al aparecer la calavera de cada ataque (larga la 1.ª vez, media después). */
+      /** Risa malvada: larga al aparecer la calavera tras la inscripción y media cuando una respuesta insegura le da la razón al atacante. */
       risaAlHackeo: true,
       /** Risa malvada larga en la pantalla "Has sido hackeado". */
       risaAlCaer: true,
@@ -102,14 +109,12 @@
     },
 
     /**
-     * Secuencia de "reinicio" entre la respuesta y la calavera (ms): congelado → apagado tipo monitor
-     * → arranque con texto → código ejecutándose. El primer ataque es el completo; los siguientes, el corto.
+     * Secuencia de "reinicio" entre enviar la inscripción y la calavera (ms): congelado → apagado tipo monitor
+     * → arranque con texto → código ejecutándose.
      */
     reinicio: {
-      /** ≈ 12,6 s (+ el "Enviando…"): se tiene que NOTAR que algo grave está pasando. */
+      /** ≈ 12,6 s (+ el "Enviando…"): se tiene que NOTAR que algo grave está pasando. Es el hackeo del formulario de inscripción. */
       completo: { congelado: 2200, colapso: 1000, negro: 600, boot: 4200, codigo: 4600 },
-      /** ≈ 7,6 s en el 2.º y 3.er ataque. */
-      corto: { congelado: 1400, colapso: 700, negro: 350, boot: 2400, codigo: 2800 },
       /** Con "efectos reducidos" todo se acorta y no hay sacudidas. */
       reducido: { congelado: 0, colapso: 0, negro: 0, boot: 700, codigo: 700 },
       /** Cuánto tarda en aparecer el botón "Saltar" del reinicio (nadie queda atrapado mirándolo). */

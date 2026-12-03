@@ -2,7 +2,7 @@
  * Arranque: preferencias (sonido, efectos reducidos), botones de la barra del sistema y
  * entrada al juego. Para QA hay atajos por la URL (ver tools/ y production/qa/):
  *   ?ir=intro|pregunta|hack|restablecer|ronda|ok|caida
- *   &semilla=N  (azar fijo)   &exp=0..3 (respuestas inseguras simuladas)   &n=0..2 (pregunta / ataque)   &mini=<id> (minijuego)
+ *   &semilla=N  (azar fijo)   &exp=0..3 (respuestas inseguras simuladas)   &n=0..2 (pregunta / ataque; ir=hack es el hackeo del formulario de inscripción)   &mini=<id> (minijuego)
  */
 (function () {
   'use strict';
@@ -71,7 +71,7 @@
     switch (ir) {
       case 'intro': P.intro(); break;
       case 'pregunta': P.pregunta(n); break;
-      case 'hack': P.decidirAutomatico(exp); P.hack(n); break;
+      case 'hack': P.hack(); break;
       case 'restablecer': P.restablecer(n); break;
       case 'ronda': P.decidirAutomatico(exp); P.prepararAtaque(n); P.ronda(q.get('mini') || undefined); break;
       case 'ok': P.decidirAutomatico(exp); P.simularFinal('evitado'); break;
